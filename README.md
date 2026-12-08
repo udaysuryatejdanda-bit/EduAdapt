@@ -2,7 +2,7 @@
 
 EduAdapt is a Flask-based adaptive testing platform for teachers and students. Teachers can create tests, optionally generate multiple-choice questions from PDF study materials, share an 8-character test code, and monitor students through a live dashboard. Students join with the code, answer questions, and receive immediate scoring feedback.
 
-**Repository:** https://github.com/udaysuryatejdanda-bit/EduAdapt
+
 
 ## Features
 
