@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Session - EduAdapt</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary-blue: #7B68EE;
+            --dark-blue: #5D4FBD;
+            --light-blue: #9A8CFF;
+            --accent-blue: #7B68EE;
+            --success: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc05;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .test-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .test-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .student-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .test-code {
+            background: rgba(79, 195, 247, 0.2);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            border: 1px solid var(--accent-blue);
+            letter-spacing: 2px;
+        }
+        
+        /* Progress */
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--light-blue));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        /* Question Container */
+        .question-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .question-header {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .question-number {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            background: rgba(79, 195, 247, 0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--accent-blue);
+        }
+        
+        .question-text {
+            font-size: 28px;
+            line-height: 1.5;
+            margin-bottom: 35px;
+            font-weight: 500;
+        }
+        
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 22px;
+            color: white;
+            font-size: 18px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(79, 195, 247, 0.5);
+            transform: translateX(5px);
+        }
+        
+        .option-btn.selected {
+            background: rgba(79, 195, 247, 0.2);
+            border-color: var(--accent-blue);
+        }
+        
+        .option-letter {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .selected .option-letter {
+            background: var(--accent-blue);
+        }
+        
+        /* Submit Button */
+        .submit-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--accent-blue), var(--light-blue));
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(66, 133, 244, 0.4);
+        }
+        
+        /* Loading */
+        .loading-container {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .loading-spinner {
+            font-size: 60px;
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Result Overlay */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, var(--light-blue), var(--dark-blue));
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            border: 3px solid var(--accent-blue);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .result-score {
+            font-size: 72px;
+            font-weight: 900;
+            margin: 30px 0;
+            color: var(--accent-blue);
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .result-details {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        /* Feedback */
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .feedback-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            color: #333;
+        }
+        
+        /* Timer */
+        .timer {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-left: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .student-info {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .question-text {
+                font-size: 22px;
+            }
+            
+            .option-btn {
+                padding: 18px;
+                font-size: 16px;
+            }
+            
+            .result-score {
+                font-size: 50px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .test-header, .question-container {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 20px;
+            }
+            
+            .option-btn {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <!-- Header -->
+        <div class="test-header">
+            <div class="student-info">
+                <div class="student-name" id="studentName">User : Student</div>
+                <div class="test-code" id="testCode">TEST-CODE</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Progress</span>
+                    <span id="progressText">Question 0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Screen -->
+        <div id="loading" class="loading-container">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <h2>Loading Test...</h2>
+            <p>Please Wait, while we are Preparing your Test.</p>
+        </div>
+        
+        <!-- Question Area (Hidden Initially) -->
+        <div id="questionArea" class="question-container" style="display: none;">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                <div class="difficulty-badge" id="difficultyBadge">Medium</div>
+            </div>
+            
+            <div class="question-text" id="questionText">
+                Loading question...
+            </div>
+            
+            <div class="options-grid" id="optionsGrid">
+                <!-- Options will be added by JavaScript -->
+            </div>
+            
+            <div class="submit-section">
+                <button class="btn-submit" id="submitBtn" disabled onclick="submitAnswer()">
+                    <i class="fas fa-paper-plane"></i> Submit Answer
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Feedback Overlay (Correct/Incorrect) -->
+    <div id="feedbackOverlay" class="feedback-overlay">
+        <div class="feedback-card">
+            <div id="feedbackIcon" style="font-size: 60px; margin-bottom: 20px;"></div>
+            <h2 id="feedbackTitle"></h2>
+            <p id="feedbackMessage"></p>
+            <div style="margin-top: 20px; font-size: 24px; font-weight: bold;" id="feedbackScore"></div>
+        </div>
+    </div>
+    
+    <!-- Final Results Overlay -->
+    <div id="resultOverlay" class="result-overlay">
+        <div class="result-card">
+            <div class="result-icon" id="resultIcon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2 class="result-title" id="resultTitle">Test Completed!</h2>
+            <div class="result-score" id="resultScore">0</div>
+            
+            <div class="result-details">
+                <p style="margin-bottom: 10px;">Test: <strong id="resultTestName">Test Name</strong></p>
+                <p>Questions: <strong id="resultTotalQuestions">0</strong></p>
+                <p>Correct Answers: <strong id="resultCorrect">0</strong></p>
+                <p>Your Score: <strong id="resultPercentage">0%</strong></p>
+            </div>
+            
+            <p id="resultMessage" style="margin: 20px 0; font-size: 18px;">Great job! You've completed the test.</p>
+            
+            <button class="btn-submit" onclick="window.location.href='/'">
+                <i class="fas fa-home"></i> Return to Home
+            </button>
+        </div>
+    </div>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        console.log("🔥 JavaScript is running!");
+        
+        // Global variables
+        let currentQuestion = null;
+        let selectedOption = null;
+        let studentId = null;
+        let testId = null;
+        let studentName = null;
+        
+        // Simple show/hide functions
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            const questionArea = document.getElementById('questionArea');
+            
+            if (show) {
+                loading.style.display = 'block';
+                questionArea.style.display = 'none';
+            } else {
+                loading.style.display = 'none';
+                questionArea.style.display = 'block';
+            }
+        }
+        
+        function showError(message) {
+            document.getElementById('loading').innerHTML = `
+                <div style="text-align: center;">
+                    <h2></h2>
+                    <p>${message}</p>
+                    <button onclick="window.location.href='/join'" style="background: #4285f4; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-top: 20px;">
+                        <i class="fas fa-redo"></i> Catch You Later
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 DOM Content Loaded");
+            
+            // Get parameters from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            studentId = urlParams.get('student_id');
+            testId = urlParams.get('test_id');
+            studentName = urlParams.get('name');
+            
+            console.log("URL Parameters:", { studentId, testId, studentName });
+            
+            // If no parameters, show error
+            if (!studentId || !testId) {
+                console.error("Missing studentId or testId");
+                showError('Missing Test Protocols. Please Join a valid Test.');
+                return;
+            }
+            
+            // Update UI
+            document.getElementById('studentName').textContent = studentName || 'Student';
+            document.getElementById('testCode').textContent = testId;
+            
+            console.log("Starting to load question...");
+            
+            // Load first question
+            loadQuestion();
+        });
+        
+        // Load question from server
+        async function loadQuestion() {
+            console.log("📥 loadQuestion called with studentId:", studentId);
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`/api/get_question/${studentId}`);
+                console.log("Response status:", response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log("Response data:", data);
+                
+                if (data.error) {
+                    showError('Error: ' + data.error);
+                    return;
+                }
+                
+                if (data.completed) {
+                    // Test completed - we'll handle this later
+                    showError('Test completed');
+                    return;
+                }
+                
+                // Show the question
+                showQuestion(data);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to load question: ' + error.message);
+            }
+        }
+        
+        // Show question on screen
+        function showQuestion(data) {
+            console.log("Showing question:", data.question_number);
+            
+            // Update progress
+            const progressPercent = (data.question_number / data.total_questions) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+            document.getElementById('progressText').textContent = 
+                `Question ${data.question_number}/${data.total_questions}`;
+            
+            // Update question number
+            document.getElementById('questionNumber').textContent = 
+                `Question ${data.question_number} of ${data.total_questions}`;
+            
+            // Update difficulty
+            document.getElementById('difficultyBadge').textContent = 
+                data.difficulty.charAt(0).toUpperCase() + data.difficulty.slice(1);
+            
+            // Update question text
+            document.getElementById('questionText').textContent = data.question.text;
+            
+            // Clear and create options
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            
+            data.question.options.forEach((option, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn';
+                optionBtn.onclick = () => {
+                    // Remove selected class from all buttons
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked button
+                    optionBtn.classList.add('selected');
+                    selectedOption = option;
+                    
+                    // Enable submit button
+                    document.getElementById('submitBtn').disabled = false;
+                };
+                
+                optionBtn.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionsGrid.appendChild(optionBtn);
+            });
+            
+            // Reset submit button
+            selectedOption = null;
+            document.getElementById('submitBtn').disabled = true;
+            
+            // Show question area
+            showLoading(false);
+        }
+        
+        // Submit answer
+        async function submitAnswer() {
+            if (!selectedOption) return;
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            
+            try {
+                const response = await fetch('/api/submit_answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        answer: selectedOption
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Answer';
+                    return;
+                }
+                
+                // Load next question after 1 second
+                setTimeout(() => {
+                    loadQuestion();
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Answer';
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to submit answer');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Answer';
+            }
+        }
+        
+        // Simple results function
+        function showResults(score, total) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('questionArea').style.display = 'none';
+            
+            const resultOverlay = document.getElementById('resultOverlay');
+            resultOverlay.style.display = 'flex';
+            
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultTotalQuestions').textContent = total;
+            
+            const percentage = total > 0 ? Math.round((score / (total * 10)) * 100) : 0;
+            document.getElementById('resultPercentage').textContent = `${percentage}%`;
+        }
+        
+        console.log("🔥 JavaScript finished loading!");
+    </script>
+</body>
+</html>

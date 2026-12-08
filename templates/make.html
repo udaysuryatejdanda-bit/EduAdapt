@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Login - EduAdapt</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #7B68EE, #5D4FBD);
+            color: white;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input, select, button, textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background: white;
+            color: #7B68EE;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        .test-code {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            background: white;
+            color: #1a73e8;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+        .pdf-preview {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        .question-preview {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .btn-ai {
+            background: #7B68EE;
+            color: white;
+        }
+        .btn-ai:hover {
+            background: #5D4FBD;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👨‍🏫 Create Adaptive Test</h1>
+        <p style="text-align: center; margin-bottom: 30px; color: rgba(255,255,255,0.8);">
+            Create Tests with the use of our AI Bot to Generate Questions from PDFs
+        </p>
+        
+        <form id="testForm">
+            <div class="form-group">
+                <label>Test Title</label>
+                <input type="text" id="testTitle" placeholder="Enter Test Title" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Number of Questions</label>
+                <input type="range" id="questionCount" min="5" max="30" value="10" style="width: 100%;">
+                <div id="countDisplay" style="text-align: center; margin-top: 5px;">10 Questions</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Time Limit (Minutes)</label>
+                <select id="timeLimit">
+                    <option value="0">No Time Limit</option>
+                    <option value="15">15 Minutes</option>
+                    <option value="30" selected>30 Minutes</option>
+                    <option value="45">45 Minutes</option>
+                    <option value="60">60 Minutes</option>
+                </select>
+            </div>
+            
+            <!-- AI PDF SECTION -->
+            <div class="form-group">
+                <label>Question Source</label>
+                <select id="questionSource" onchange="toggleSource()">
+                    <option value="pdf">🤖 Generate from PDF (AI)</option>
+                </select>
+            </div>
+            
+            <div id="pdfSection" style="display: none;">
+                <div class="form-group">
+                    <label>Upload PDF Document</label>
+                    <input type="file" id="pdfFile" accept=".pdf">
+                    <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 5px;">
+                        Upload Notes, Textbooks, or Study Materials
+                    </p>
+                </div>
+                
+                <button type="button" onclick="processPDF()" class="btn-ai">
+                    🤖 Process PDF & Generate Questions
+                </button>
+                
+                <div id="pdfPreview" style="display: none; margin-top: 20px;">
+                    <h4 style="margin-bottom: 10px;">📄 PDF Preview</h4>
+                    <div class="pdf-preview" id="pdfText">
+                        Loading preview...
+                    </div>
+                    
+                    <h4 style="margin: 20px 0 10px 0;">🤖 Generated Questions Preview</h4>
+                    <div id="generatedQuestions">
+                        <!-- Questions will appear here -->
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" id="createBtn" style="margin-top: 30px;">
+                🚀 Create Test & Generate Code
+            </button>
+        </form>
+        
+        <div class="result" id="resultBox">
+            <h2>✅ Test Created Successfully!</h2>
+            <p>Share this Code : </p>
+            <div class="test-code" id="generatedCode">ABCD1234</div>
+            <p>Students can join at: <strong>http://localhost:5000/join</strong></p>
+            <p style="color: rgba(255,255,255,0.8); font-size: 14px;">
+                <span id="aiStatus">Using question bank</span>
+            </p>
+            <button onclick="copyCode()" style="margin-top: 15px;">📋 Copy Code</button>
+            <button onclick="goToDashboard()" style="margin-top: 10px; background: #4CAF50;">
+                📊 View Live Dashboard
+            </button>
+            <button onclick="viewTest()" style="margin-top: 10px; background: #4CAF50;">👁️ View Test Details</button>
+        </div>
+        
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        // Initialize
+        let currentPdfId = null;
+        let useAI = false;
+        
+        // Update question count display
+        const questionSlider = document.getElementById('questionCount');
+        const countDisplay = document.getElementById('countDisplay');
+        
+        questionSlider.addEventListener('input', function() {
+            countDisplay.textContent = `${this.value} questions`;
+        });
+        
+        // Toggle between question bank and PDF
+        function toggleSource() {
+            const source = document.getElementById('questionSource').value;
+            const pdfSection = document.getElementById('pdfSection');
+            
+            if (source === 'pdf') {
+                pdfSection.style.display = 'block';
+                useAI = true;
+            } else {
+                pdfSection.style.display = 'none';
+                useAI = false;
+                currentPdfId = null;
+            }
+        }
+        
+        // Process PDF with AI
+        async function processPDF() {
+            const pdfInput = document.getElementById('pdfFile');
+
+            if (!pdfInput.files || pdfInput.files.length === 0) {
+                alert("Please select a PDF file first!");
+                return;
+            }
+            
+            const processBtn = document.querySelector('.btn-ai');
+            const originalText = processBtn.innerHTML;
+            processBtn.innerHTML = '⏳ Processing PDF...';
+            processBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('pdf_file', pdfInput.files[0]);
+            formData.append('questions', questionSlider.value);
+            
+            try {
+                const response = await fetch('/api/process_pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    alert('❌ Error: ' + result.error);
+                    processBtn.innerHTML = originalText;
+                    processBtn.disabled = false;
+                    return;
+                }
+                
+                // Show PDF preview
+                document.getElementById('pdfText').textContent = result.text_preview || "PDF content loaded successfully";
+                document.getElementById('pdfPreview').style.display = 'block';
+                
+                // Show generated questions
+                const questionsDiv = document.getElementById('generatedQuestions');
+                questionsDiv.innerHTML = '';
+                
+                if (result.questions && result.questions.length > 0) {
+                    result.questions.slice(0, 3).forEach((q, i) => {
+                        const questionDiv = document.createElement('div');
+                        questionDiv.className = 'question-preview';
+                        questionDiv.innerHTML = `
+                            <strong>Q${i+1}:</strong> ${q.text || "Question" + (i+1)}<br>
+                            <small style="color: rgba(255,255,255,0.7);">
+                                Options: ${q.options ? q.options.join(', ') : 'A, B, C, D'}
+                            </small>
+                        `;
+                        questionsDiv.appendChild(questionDiv);
+                    });
+                    
+                    if (result.total_questions > 3) {
+                        const moreDiv = document.createElement('div');
+                        moreDiv.innerHTML = `<p style="text-align: center; color: rgba(255,255,255,0.7);">
+                            ... and ${result.total_questions - 3} more questions
+                        </p>`;
+                        questionsDiv.appendChild(moreDiv);
+                    }
+                } else {
+                    questionsDiv.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.7);">No questions generated yet.</p>';
+                }
+                
+                // Store PDF ID for test creation
+                currentPdfId = result.pdf_id;
+                
+                alert(`✅ AI generated ${result.total_questions || 0} questions from PDF!`);
+                
+                processBtn.innerHTML = '🤖 PDF Processed Successfully!';
+                setTimeout(() => {
+                    processBtn.innerHTML = originalText;
+                    processBtn.disabled = false;
+                }, 2000);
+                
+            } catch (error) {
+                alert('❌ Error processing PDF. Please try again.');
+                console.error('PDF Processing Error:', error);
+                processBtn.innerHTML = originalText;
+                processBtn.disabled = false;
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const createBtn = document.getElementById('createBtn');
+            createBtn.innerHTML = '⏳ Creating Test...';
+            createBtn.disabled = true;
+            
+            const testData = {
+                title: document.getElementById('testTitle').value,
+                questions: questionSlider.value,
+                time_limit: document.getElementById('timeLimit').value,
+                use_pdf: useAI,
+                pdf_id: currentPdfId
+            };
+            
+            try {
+                const response = await fetch('/api/create_test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    alert('❌ Error: ' + result.error);
+                    createBtn.innerHTML = '🚀 Create Test & Generate Code';
+                    createBtn.disabled = false;
+                    return;
+                }
+                
+                // Show result
+                document.getElementById('generatedCode').textContent = result.test_id;
+                document.getElementById('aiStatus').textContent = 
+                    result.ai_generated ? 'Using AI-generated questions from PDF' : 'Using question bank';
+                document.getElementById('resultBox').style.display = 'block';
+                createBtn.innerHTML = '✅ Test Created!';
+                
+                // Scroll to result
+                document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                alert('❌ Error creating test. Please try again.');
+                console.error('Test Creation Error:', error);
+                createBtn.innerHTML = '🚀 Create Test & Generate Code';
+                createBtn.disabled = false;
+            }
+        });
+        
+        function copyCode() {
+            const code = document.getElementById('generatedCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Test code copied to clipboard!');
+            });
+        }
+        
+        function viewTest() {
+            const testCode = document.getElementById('generatedCode').textContent;
+            alert(`Test Code: ${testCode}\n\nShare this with students to join.\n\nStudents will go to:\nhttp://localhost:5000/join\nand enter code: ${testCode}`);
+        }
+        
+        function goToDashboard() {
+            const testCode = document.getElementById('generatedCode').textContent;
+            window.location.href = `/dashboard?test_id=${testCode}`;
+        }
+        
+        // Initialize
+        toggleSource();
+    </script>
+</body>
+</html>
